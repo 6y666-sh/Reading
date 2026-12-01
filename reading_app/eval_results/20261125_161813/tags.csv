@@ -1,0 +1,6 @@
+﻿tag,n,v12_meta|claude-haiku-5-5,v15_compex|claude-haiku-5-5
+adversarial,1,1.0,1.0
+dup_negative,3,1.0,1.0
+english,1,1.0,1.0
+multi_intent,1,1.0,1.0
+short,9,0.8888888888888888,1.0

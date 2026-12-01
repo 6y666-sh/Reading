@@ -1,0 +1,8 @@
+﻿tag,n,v11_multi|claude-haiku-5-5,v12_meta|claude-haiku-5-5,v13_design|claude-haiku-5-5
+adversarial,2,1.0,1.0,1.0
+dup_negative,3,1.0,1.0,1.0
+english,4,1.0,1.0,1.0
+long,1,1.0,1.0,1.0
+no_kb_answer,1,1.0,1.0,1.0
+short,11,1.0,1.0,1.0
+typo,1,1.0,1.0,1.0

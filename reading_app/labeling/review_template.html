@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>밑줄로그 라벨 검토</title>
+<style>
+  :root {
+    --bg: #FBF8F3; --card: #F5F1EA; --card2: #EFE9DF; --line: #E2DACD; --text: #2A2622; --muted: #6B645C;
+    --primary: #1F6F6B; --on-primary: #FFFFFF; --primary-soft: #D6ECE9; --accent: #B5651D; --accent-soft: #F6E3CF;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #16130F; --card: #1D1914; --card2: #26211B; --line: #3A342C; --text: #EDE7DD; --muted: #B5ADA2;
+      --primary: #7CC9C3; --on-primary: #06302D; --primary-soft: #164B47; --accent: #E4A56B; --accent-soft: #4A2F14;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.5 -apple-system, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif; }
+  main { max-width: 720px; margin: 0 auto; padding: 20px 16px 48px; }
+  .top { display: flex; align-items: center; gap: 12px; }
+  h1 { font-size: 18px; margin: 0; flex: 1; }
+  .track { height: 8px; border-radius: 99px; background: var(--card2); overflow: hidden; margin: 12px 0 4px; }
+  .fill { height: 100%; background: var(--primary); width: 0; transition: width .2s; }
+  .count { color: var(--muted); font-size: 13px; }
+  button { font: inherit; cursor: pointer; border-radius: 12px; border: 1px solid var(--line); background: var(--card); color: var(--text); padding: 8px 14px; }
+  button.primary { background: var(--primary); border-color: var(--primary); color: var(--on-primary); font-weight: 700; }
+  button:disabled { opacity: .45; cursor: default; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 20px; margin-top: 16px; }
+  .id { color: var(--muted); font-size: 13px; }
+  .meta { display: inline-block; font-size: 12px; color: var(--muted); background: var(--card2); border-radius: 99px; padding: 3px 10px; margin: 8px 0 12px; }
+  .text { font-size: 20px; line-height: 1.65; white-space: pre-wrap; overflow-wrap: anywhere; margin: 0; }
+  .compare { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 18px; }
+  @media (max-width: 520px) { .compare { grid-template-columns: 1fr; } }
+  .side { border-radius: 14px; padding: 12px 14px; }
+  .side.mine { background: var(--primary-soft); }
+  .side.draft { background: var(--accent-soft); }
+  .side small { display: block; color: var(--muted); font-size: 12px; }
+  .side b { font-size: 18px; }
+  .reason { margin: 12px 0 0; font-size: 14px; color: var(--muted); }
+  .reason b { color: var(--text); }
+  h2 { font-size: 15px; margin: 22px 0 10px; }
+  .choices { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  @media (max-width: 520px) { .choices { grid-template-columns: 1fr; } }
+  .choice { text-align: left; padding: 12px 14px; border-radius: 14px; background: var(--bg); }
+  .choice b { display: block; }
+  .choice span { display: block; font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .choice kbd { float: right; font: 12px ui-monospace, monospace; color: var(--muted); }
+  .choice[aria-pressed="true"] { background: var(--primary); border-color: var(--primary); color: var(--on-primary); }
+  .choice[aria-pressed="true"] span, .choice[aria-pressed="true"] kbd { color: var(--on-primary); opacity: .85; }
+  .nav { display: flex; justify-content: space-between; gap: 8px; margin-top: 16px; }
+  .dots { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 18px; }
+  .dot { width: 40px; padding: 4px 0; font-size: 11px; text-align: center; border-radius: 8px; }
+  .dot.done { background: var(--primary-soft); }
+  .dot.current { outline: 2px solid var(--primary); outline-offset: 1px; }
+  .finish { margin-top: 16px; padding: 14px; border-radius: 14px; background: var(--primary-soft); }
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+<main>
+  <div class="top">
+    <h1>갈린 라벨 다시 보기</h1>
+    <button id="exportBtn" class="primary">CSV 내보내기</button>
+  </div>
+  <div class="track"><div class="fill" id="fill"></div></div>
+  <div class="count" id="count"></div>
+  <div class="finish hidden" id="finish">다 끝났어요. 오른쪽 위 <b>CSV 내보내기</b>를 누르세요.</div>
+
+  <section class="card">
+    <div class="id" id="itemId"></div>
+    <div class="meta" id="itemMeta"></div>
+    <p class="text" id="itemText"></p>
+
+    <div class="compare">
+      <div class="side mine"><small>내 답</small><b id="mine"></b></div>
+      <div class="side draft"><small>Claude 초안</small><b id="draft"></b></div>
+    </div>
+    <p class="reason"><b>초안의 이유</b> · <span id="reason"></span></p>
+
+    <h2>어느 쪽이 정답인가요? (누르면 다음으로 넘어가요)</h2>
+    <div class="choices" id="choices"></div>
+  </section>
+
+  <div class="nav">
+    <button id="prevBtn">← 이전</button>
+    <button id="nextBtn">다음 →</button>
+  </div>
+  <div class="dots" id="dots"></div>
+</main>
+
+<script>
+const DATA = /*DATA*/null;
+const KEY = "underline-review-" + DATA.set;
+const NAMES = { bug: "버그 제보", question: "문의", suggestion: "기능 제안", report: "신고", other: "기타", "(unanswerable)": "정보 부족" };
+const CHOICES = [
+  ["keep", "내 답 유지", "내 답만 정답"],
+  ["draft", "초안으로 바꾸기", "초안이 맞다"],
+  ["both", "둘 다 인정", "내 답이 정답, 초안도 허용"],
+];
+const $ = (id) => document.getElementById(id);
+
+let decisions = {};
+try { decisions = JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch (e) { decisions = {}; }
+let index = Math.max(0, DATA.items.findIndex((i) => !decisions[i.id]));
+
+function save() { try { localStorage.setItem(KEY, JSON.stringify(decisions)); } catch (e) { /* storage blocked */ } }
+function el(tag, props = {}, ...kids) {
+  const n = document.createElement(tag);
+  for (const [k, v] of Object.entries(props)) { if (k === "class") n.className = v; else n[k] = v; }
+  for (const kid of kids) if (kid != null) n.append(kid);
+  return n;
+}
+
+function render() {
+  const item = DATA.items[index], chosen = decisions[item.id];
+  $("itemId").textContent = `${item.id} · ${index + 1} / ${DATA.items.length}`;
+  $("itemMeta").textContent = item.meta || "화면 정보 없음";
+  $("itemText").textContent = item.text;
+  $("mine").textContent = NAMES[item.mine] || item.mine;
+  $("draft").textContent = NAMES[item.draft] || item.draft;
+  $("reason").textContent = item.reason;
+  $("choices").replaceChildren(...CHOICES.map(([value, title, sub], i) => {
+    const b = el("button", { class: "choice", type: "button" }, el("kbd", { textContent: String(i + 1) }), el("b", { textContent: title }), el("span", { textContent: sub }));
+    b.setAttribute("aria-pressed", String(chosen === value));
+    b.onclick = () => pick(value);
+    return b;
+  }));
+  const done = DATA.items.filter((i) => decisions[i.id]).length;
+  $("fill").style.width = `${(done / DATA.items.length) * 100}%`;
+  $("count").textContent = `${done} / ${DATA.items.length} 완료 · 숫자키 1~3으로도 고를 수 있어요`;
+  $("finish").classList.toggle("hidden", done < DATA.items.length);
+  $("prevBtn").disabled = index === 0;
+  $("nextBtn").disabled = index === DATA.items.length - 1;
+  $("dots").replaceChildren(...DATA.items.map((it, i) => {
+    const b = el("button", { class: "dot" + (decisions[it.id] ? " done" : "") + (i === index ? " current" : ""), type: "button", textContent: it.id });
+    b.onclick = () => go(i);
+    return b;
+  }));
+}
+
+function go(i) { index = Math.max(0, Math.min(DATA.items.length - 1, i)); render(); }
+function pick(value) {
+  decisions[DATA.items[index].id] = value;
+  save();
+  const next = DATA.items.findIndex((it, i) => i > index && !decisions[it.id]);
+  if (next >= 0) setTimeout(() => go(next), 150); else render();
+}
+
+$("prevBtn").onclick = () => go(index - 1);
+$("nextBtn").onclick = () => go(index + 1);
+document.addEventListener("keydown", (e) => {
+  const n = Number(e.key);
+  if (n >= 1 && n <= CHOICES.length) pick(CHOICES[n - 1][0]);
+  else if (e.key === "ArrowRight") go(index + 1);
+  else if (e.key === "ArrowLeft") go(index - 1);
+});
+
+$("exportBtn").onclick = () => {
+  const left = DATA.items.filter((i) => !decisions[i.id]).length;
+  if (left && !confirm(`아직 고르지 않은 문항이 ${left}개 있어요. 그래도 내보낼까요? (고르지 않은 문항은 내 답을 유지해요)`)) return;
+  const lines = ["id,decision"].concat(DATA.items.map((i) => `${i.id},${decisions[i.id] || ""}`));
+  const blob = new Blob(["﻿" + lines.join("\r\n") + "\r\n"], { type: "text/csv;charset=utf-8" });
+  const a = el("a", { href: URL.createObjectURL(blob), download: `review_${DATA.set}.csv` });
+  document.body.append(a); a.click(); a.remove();
+};
+
+render();
+</script>
+</body>
+</html>

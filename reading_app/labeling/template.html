@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>밑줄로그 라벨링</title>
+<style>
+  :root {
+    --bg: #FBF8F3; --card: #F5F1EA; --card2: #EFE9DF; --line: #E2DACD; --text: #2A2622; --muted: #6B645C;
+    --primary: #1F6F6B; --on-primary: #FFFFFF; --primary-soft: #D6ECE9; --warn: #8A5A00; --warn-soft: #FBEBC8;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #16130F; --card: #1D1914; --card2: #26211B; --line: #3A342C; --text: #EDE7DD; --muted: #B5ADA2;
+      --primary: #7CC9C3; --on-primary: #06302D; --primary-soft: #164B47; --warn: #F0C46C; --warn-soft: #4A3710;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.5 -apple-system, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif; }
+  main { max-width: 720px; margin: 0 auto; padding: 20px 16px 48px; }
+  .top { display: flex; align-items: center; gap: 12px; }
+  h1 { font-size: 18px; margin: 0; flex: 1; }
+  .track { height: 8px; border-radius: 99px; background: var(--card2); overflow: hidden; margin: 12px 0 4px; }
+  .fill { height: 100%; background: var(--primary); width: 0; transition: width .2s; }
+  .count { color: var(--muted); font-size: 13px; }
+  button { font: inherit; cursor: pointer; border-radius: 12px; border: 1px solid var(--line); background: var(--card); color: var(--text); padding: 8px 14px; }
+  button.primary { background: var(--primary); border-color: var(--primary); color: var(--on-primary); font-weight: 700; }
+  button:disabled { opacity: .45; cursor: default; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 20px; margin-top: 16px; }
+  .id { color: var(--muted); font-size: 13px; }
+  .meta { display: inline-block; font-size: 12px; color: var(--muted); background: var(--card2); border-radius: 99px; padding: 3px 10px; margin: 8px 0 12px; }
+  .text { font-size: 20px; line-height: 1.65; white-space: pre-wrap; overflow-wrap: anywhere; margin: 0; }
+  h2 { font-size: 15px; margin: 22px 0 10px; }
+  .choices { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; }
+  .choice { text-align: left; padding: 12px 14px; border-radius: 14px; background: var(--bg); }
+  .choice b { display: block; font-size: 16px; }
+  .choice span { display: block; font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .choice kbd { float: right; font: 12px ui-monospace, monospace; color: var(--muted); }
+  .choice[aria-pressed="true"] { background: var(--primary); border-color: var(--primary); color: var(--on-primary); }
+  .choice[aria-pressed="true"] span, .choice[aria-pressed="true"] kbd { color: var(--on-primary); opacity: .85; }
+  .choice.skip { background: var(--warn-soft); color: var(--warn); border-color: transparent; }
+  .choice.skip[aria-pressed="true"] { background: var(--warn); color: var(--bg); }
+  .nav { display: flex; justify-content: space-between; gap: 8px; margin-top: 16px; flex-wrap: wrap; }
+  .dots { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 18px; }
+  .dot { width: 34px; padding: 4px 0; font-size: 11px; text-align: center; border-radius: 8px; }
+  .dot.done { background: var(--primary-soft); }
+  .dot.skip { background: var(--warn-soft); color: var(--warn); }
+  .dot.current { outline: 2px solid var(--primary); outline-offset: 1px; }
+  details { margin-top: 18px; font-size: 13px; color: var(--muted); }
+  summary { cursor: pointer; }
+  details p { margin: 6px 0; white-space: pre-wrap; }
+  .finish { margin-top: 16px; padding: 14px; border-radius: 14px; background: var(--primary-soft); }
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+<main>
+  <div class="top">
+    <h1>이 글은 어떤 종류인가요?</h1>
+    <button id="exportBtn" class="primary">CSV 내보내기</button>
+  </div>
+  <div class="track"><div class="fill" id="fill"></div></div>
+  <div class="count" id="count"></div>
+
+  <div class="finish hidden" id="finish">다 끝났어요. 오른쪽 위 <b>CSV 내보내기</b>를 누르세요.</div>
+
+  <section class="card">
+    <div class="id" id="itemId"></div>
+    <div class="meta" id="itemMeta"></div>
+    <p class="text" id="itemText"></p>
+
+    <h2>하나만 고르세요 (누르면 다음 글로 넘어가요)</h2>
+    <div class="choices" id="choices"></div>
+  </section>
+
+  <div class="nav">
+    <button id="prevBtn">← 이전</button>
+    <button id="nextBtn">다음 →</button>
+  </div>
+  <div class="dots" id="dots"></div>
+
+  <details>
+    <summary>헷갈릴 때 보는 앱 규칙</summary>
+    <p>앱 규칙대로 동작한 결과를 고장처럼 쓴 글은 "문의"입니다. 예: 2MB 넘는 사진 업로드 실패, 7일 지난 초대 코드.</p>
+    <div id="rules"></div>
+  </details>
+</main>
+
+<script>
+const DATA = /*DATA*/null;
+const KEY = "underline-labels-" + DATA.set + "-v2";
+const OLD_KEY = "underline-labels-" + DATA.set;  // the first, longer page: its type answers are carried over
+const CHOICES = [
+  ["bug", "버그 제보", "앱이 잘못 동작한다"],
+  ["question", "문의", "사용법·규칙을 묻는다"],
+  ["suggestion", "기능 제안", "없는 기능·개선을 바란다"],
+  ["report", "신고", "다른 사용자의 글·행동"],
+  ["other", "기타", "앱 피드백이 아닌 글"],
+  ["(unanswerable)", "정보 부족", "무엇이 문제인지 알 수 없다"],
+  ["skip", "모르겠음 (빼기)", "사람이 봐도 못 정하겠다"],
+];
+const $ = (id) => document.getElementById(id);
+
+let answers = {};
+try {
+  answers = JSON.parse(localStorage.getItem(KEY) || "null") || {};
+  if (!Object.keys(answers).length) {
+    const old = JSON.parse(localStorage.getItem(OLD_KEY) || "{}") || {};
+    for (const [id, l] of Object.entries(old)) {
+      if (l.skip) answers[id] = "skip";
+      else if (l.answerable === false) answers[id] = "(unanswerable)";
+      else if (l.answerable === true && l.type) answers[id] = l.type;
+    }
+  }
+} catch (e) { answers = {}; }
+let index = DATA.items.findIndex((i) => !answers[i.id]);
+if (index < 0) index = 0;
+
+function save() { try { localStorage.setItem(KEY, JSON.stringify(answers)); } catch (e) { /* storage blocked: still works until closed */ } }
+function el(tag, props = {}, ...kids) {
+  const n = document.createElement(tag);
+  for (const [k, v] of Object.entries(props)) { if (k === "class") n.className = v; else n[k] = v; }
+  for (const kid of kids) if (kid != null) n.append(kid);
+  return n;
+}
+
+function render() {
+  const item = DATA.items[index], chosen = answers[item.id];
+  $("itemId").textContent = `${item.id} · ${index + 1} / ${DATA.items.length}`;
+  $("itemMeta").textContent = item.meta || "화면 정보 없음";
+  $("itemText").textContent = item.text;
+  $("choices").replaceChildren(...CHOICES.map(([value, title, sub], i) => {
+    const b = el("button", { class: "choice" + (value === "skip" ? " skip" : ""), type: "button" },
+      el("kbd", { textContent: String(i + 1) }), el("b", { textContent: title }), el("span", { textContent: sub }));
+    b.setAttribute("aria-pressed", String(chosen === value));
+    b.onclick = () => pick(value);
+    return b;
+  }));
+  const done = DATA.items.filter((i) => answers[i.id]).length;
+  $("fill").style.width = `${(done / DATA.items.length) * 100}%`;
+  $("count").textContent = `${done} / ${DATA.items.length} 완료 · 숫자키 1~7로도 고를 수 있어요`;
+  $("finish").classList.toggle("hidden", done < DATA.items.length);
+  $("prevBtn").disabled = index === 0;
+  $("nextBtn").disabled = index === DATA.items.length - 1;
+  $("dots").replaceChildren(...DATA.items.map((it, i) => {
+    const a = answers[it.id];
+    const b = el("button", { class: "dot" + (a === "skip" ? " skip" : a ? " done" : "") + (i === index ? " current" : ""), type: "button", textContent: it.id.slice(1) });
+    b.onclick = () => go(i);
+    return b;
+  }));
+}
+
+function go(i) { index = Math.max(0, Math.min(DATA.items.length - 1, i)); render(); }
+function pick(value) {
+  answers[DATA.items[index].id] = value;
+  save();
+  const next = DATA.items.findIndex((it, i) => i > index && !answers[it.id]);
+  if (next >= 0) setTimeout(() => go(next), 150); else render();  // short pause so the choice is visible
+}
+
+$("prevBtn").onclick = () => go(index - 1);
+$("nextBtn").onclick = () => go(index + 1);
+document.addEventListener("keydown", (e) => {
+  const n = Number(e.key);
+  if (n >= 1 && n <= CHOICES.length) pick(CHOICES[n - 1][0]);
+  else if (e.key === "ArrowRight") go(index + 1);
+  else if (e.key === "ArrowLeft") go(index - 1);
+});
+
+$("exportBtn").onclick = () => {
+  const left = DATA.items.filter((i) => !answers[i.id]).length;
+  if (left && !confirm(`아직 고르지 않은 글이 ${left}개 있어요. 그래도 내보낼까요? (고르지 않은 글은 평가에서 빠져요)`)) return;
+  const lines = ["id,label"].concat(DATA.items.map((i) => `${i.id},${answers[i.id] || ""}`));
+  const blob = new Blob(["﻿" + lines.join("\r\n") + "\r\n"], { type: "text/csv;charset=utf-8" });
+  const a = el("a", { href: URL.createObjectURL(blob), download: `labels_${DATA.set}.csv` });
+  document.body.append(a); a.click(); a.remove();
+};
+
+$("rules").replaceChildren(...Object.values(DATA.features).map((text) => el("p", { textContent: "· " + text })));
+render();
+</script>
+</body>
+</html>

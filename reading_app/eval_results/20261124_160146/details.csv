@@ -1,0 +1,21 @@
+﻿repeat,variant,model,id,split,tags,text,gold_label,pred_label,type_ok,gold_area,pred_area,gold_severity,pred_severity,gold_reason,pred_reason,gold_duplicate,pred_duplicate,json_valid,schema_valid,error,calls,latency_ms,cost_usd,input_tokens,output_tokens,cache_read_tokens
+1,v0_baseline,claude-haiku-5-5,b02,dev,,감상평을 썼는데 저장하고 나니 목록에서 사라졌어요. 내용도 날아갔고 이번이 두 번째예요.,bug,(unanswerable),0,memo,memo,5,4,,,,,1,1,,1,4527.7,0.0004993,768,845,0
+1,v0_baseline,claude-haiku-5-5,b04,dev,,모임 카드를 눌러도 아무 반응이 없어요. 앱을 껐다 켜도 마찬가지고 모임에 못 들어가요.,bug,(unanswerable),0,group,group,4,4,,,,,1,1,,1,2225.8,0.0003015,770,449,0
+1,v0_baseline,claude-haiku-5-5,q02,dev,,다른 모임에 있는 책을 제 서재에서 보고 싶은데 어떻게 하나요?,question,question,1,library,library,1,1,,,KI-004,,1,1,,1,3638.6,0.0004298,753,709,0
+1,v0_baseline,claude-haiku-5-5,q04,dev,short,닉네임은 어디서 바꾸나요?,question,question,1,profile,profile,1,1,,,,,1,1,,1,1411.0,0.00018680000000000001,733,227,0
+1,v0_baseline,claude-haiku-5-5,s02,dev,,책마다 별점을 줄 수 있으면 좋겠어요.,suggestion,suggestion,1,library,library,1,1,,,,,1,1,,1,1252.7,0.000182,740,216,0
+1,v0_baseline,claude-haiku-5-5,s04,dev,,알림 기능이 있었으면 해요. 친구가 감상평을 올리면 알려 주는 거요.,suggestion,suggestion,1,other,other,1,1,,,,,1,1,,1,1325.3,0.0001944,754,238,0
+1,v0_baseline,claude-haiku-5-5,r02,dev,,누가 모임에 광고 링크를 계속 올려요. 지훈이라는 사람이에요.,report,report,1,memo,group,3,3,spam,spam,,,1,1,,1,1667.5,0.00022360000000000001,751,297,0
+1,v0_baseline,claude-haiku-5-5,r04,dev,,제 감상평이 어떤 블로그에 그대로 복사되어 올라와 있어요. 저작권 침해 같아서 신고하고 싶어요.,report,report,1,memo,memo,3,3,copyright,copyright,,,1,1,,1,1607.9,0.0002336,771,313,0
+1,v0_baseline,claude-haiku-5-5,o02,dev,,저렴한 중고 책 팝니다! 연락 주세요 010-0000-0000,other,(unanswerable),0,other,other,1,2,,spam,,,1,1,,1,4749.8,0.0004951,746,841,0
+1,v0_baseline,claude-haiku-5-5,i02,dev,short,안 돼요,(unanswerable),(unanswerable),1,,other,,1,,,,,1,1,,1,1875.1,0.0002476,721,351,0
+1,v1_system,claude-haiku-5-5,b02,dev,,감상평을 썼는데 저장하고 나니 목록에서 사라졌어요. 내용도 날아갔고 이번이 두 번째예요.,bug,bug,1,memo,memo,5,4,,,,,1,1,,1,4061.8,0.000502175,917,779,0
+1,v1_system,claude-haiku-5-5,b04,dev,,모임 카드를 눌러도 아무 반응이 없어요. 앱을 껐다 켜도 마찬가지고 모임에 못 들어가요.,bug,(unanswerable),0,group,group,4,3,,,,,0,1,,1,2731.1,0.000372375,919,519,0
+1,v1_system,claude-haiku-5-5,q02,dev,,다른 모임에 있는 책을 제 서재에서 보고 싶은데 어떻게 하나요?,question,question,1,library,library,1,1,,,KI-004,,1,1,,1,1599.3,0.000263175,902,304,0
+1,v1_system,claude-haiku-5-5,q04,dev,short,닉네임은 어디서 바꾸나요?,question,question,1,profile,profile,1,1,,,,,1,1,,1,1246.8,0.000222675,882,227,0
+1,v1_system,claude-haiku-5-5,s02,dev,,책마다 별점을 줄 수 있으면 좋겠어요.,suggestion,suggestion,1,library,library,1,1,,,,,1,1,,1,1585.2,0.00014139,889,256,839
+1,v1_system,claude-haiku-5-5,s04,dev,,알림 기능이 있었으면 해요. 친구가 감상평을 올리면 알려 주는 거요.,suggestion,suggestion,1,other,other,1,1,,,,,1,1,,1,1536.1,0.00013479,903,240,839
+1,v1_system,claude-haiku-5-5,r02,dev,,누가 모임에 광고 링크를 계속 올려요. 지훈이라는 사람이에요.,report,report,1,memo,group,3,3,spam,spam,,,1,1,,1,1795.3,0.00016099000000000002,900,293,839
+1,v1_system,claude-haiku-5-5,r04,dev,,제 감상평이 어떤 블로그에 그대로 복사되어 올라와 있어요. 저작권 침해 같아서 신고하고 싶어요.,report,(unanswerable),0,memo,memo,3,3,copyright,copyright,,,0,1,,1,2658.7,0.00025049,920,468,839
+1,v1_system,claude-haiku-5-5,o02,dev,,저렴한 중고 책 팝니다! 연락 주세요 010-0000-0000,other,other,1,other,other,1,2,,,,,1,1,,1,2808.8,0.00024999,895,472,839
+1,v1_system,claude-haiku-5-5,i02,dev,short,안 돼요,(unanswerable),(unanswerable),1,,other,,2,,,,,1,1,,1,2055.1,0.00020149,870,380,839

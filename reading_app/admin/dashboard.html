@@ -1,0 +1,272 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>밑줄로그 문의 관리</title>
+<style>
+  :root {
+    --bg: #FBF8F3; --card: #F5F1EA; --line: #E6DFD3; --text: #2A2622; --muted: #6B645C;
+    --primary: #1F6F6B; --on-primary: #FFFFFF; --primary-soft: #D6ECE9;
+    --red: #B3261E; --red-soft: #F9DEDC; --amber: #8A5A00; --amber-soft: #FBEBC8; --gray-soft: #E4DDD0;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #16130F; --card: #1D1914; --line: #332E28; --text: #EDE7DD; --muted: #B5ADA2;
+      --primary: #7CC9C3; --on-primary: #06302D; --primary-soft: #164B47;
+      --red: #F2B8B5; --red-soft: #4B1F1C; --amber: #F0C46C; --amber-soft: #4A3710; --gray-soft: #332D26;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.5 -apple-system, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif; }
+  main { max-width: 880px; margin: 0 auto; padding: 24px 16px 64px; }
+  header { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+  h1 { font-size: 22px; margin: 0; }
+  .sub { color: var(--muted); font-size: 13px; }
+  button { font: inherit; cursor: pointer; border-radius: 12px; border: 1px solid var(--line); background: var(--card); color: var(--text); padding: 9px 14px; }
+  button.primary { background: var(--primary); color: var(--on-primary); border-color: var(--primary); font-weight: 700; }
+  button:disabled { opacity: .5; cursor: default; }
+  .badges { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 10px; margin: 20px 0; }
+  .badge { text-align: left; padding: 12px 14px; border-radius: 16px; background: var(--card); border: 1px solid var(--line); }
+  .badge[aria-pressed="true"] { border-color: var(--primary); box-shadow: 0 0 0 2px var(--primary-soft); }
+  .badge b { display: block; font-size: 26px; line-height: 1.1; }
+  .badge span { font-size: 13px; color: var(--muted); }
+  .badge.hot b { color: var(--red); }
+  .badge.hot.zero b { color: inherit; }
+  .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin: 0 0 16px; }
+  .tab { border-radius: 999px; padding: 7px 14px; }
+  .tab[aria-pressed="true"] { background: var(--primary); color: var(--on-primary); border-color: var(--primary); }
+  .tab small { margin-left: 6px; opacity: .8; }
+  .tab .hotdot { display: inline-block; min-width: 18px; margin-left: 6px; padding: 0 6px; border-radius: 999px; background: var(--red); color: #fff; font-size: 12px; font-weight: 700; text-align: center; }
+  section.group { margin: 0 0 22px; }
+  section.group h2 { display: flex; align-items: baseline; gap: 8px; margin: 0 0 8px; font-size: 16px; }
+  section.group h2 small { color: var(--muted); font-weight: 400; font-size: 13px; }
+  section.group li { border-left: 5px solid var(--kind, var(--line)); }
+  .kind-pending { --kind: var(--primary); } .kind-bug { --kind: #C0392B; } .kind-report { --kind: #B7791F; }
+  .kind-question { --kind: #2B6CB0; } .kind-suggestion { --kind: #6B8E23; } .kind-other { --kind: #8A8279; }
+  .banner { padding: 10px 14px; border-radius: 12px; margin: 12px 0; background: var(--amber-soft); color: var(--amber); }
+  .banner.error { background: var(--red-soft); color: var(--red); }
+  ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
+  li { background: var(--card); border: 1px solid var(--line); border-radius: 14px; }
+  .row { width: 100%; display: grid; grid-template-columns: auto 1fr auto; gap: 12px; align-items: center; text-align: left; background: none; border: 0; padding: 12px 14px; }
+  .sev { min-width: 34px; text-align: center; padding: 3px 8px; border-radius: 999px; font-weight: 700; font-size: 13px; background: var(--gray-soft); }
+  .sev.s4, .sev.s5 { background: var(--red-soft); color: var(--red); }
+  .sev.new { background: var(--primary-soft); color: var(--primary); }
+  .sev.fail { background: var(--amber-soft); color: var(--amber); }
+  .title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .tags { color: var(--muted); font-size: 13px; white-space: nowrap; }
+  .detail { padding: 0 14px 14px; display: grid; gap: 10px; }
+  .detail h3 { margin: 0 0 2px; font-size: 12px; color: var(--muted); font-weight: 700; }
+  .detail p { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+  ol.plain, ul.plain { margin: 0; padding-left: 20px; display: block; }
+  .detail ol.plain li, .detail ul.plain li, section.group .detail li { background: none; border: 0; border-radius: 0; }
+  .issue p { background: var(--primary-soft); border-radius: 10px; padding: 8px 10px; }
+  .empty { text-align: center; color: var(--muted); padding: 40px 0; }
+  dialog { border: 1px solid var(--line); border-radius: 20px; background: var(--bg); color: var(--text); max-width: 420px; padding: 22px; }
+  dialog::backdrop { background: rgba(0,0,0,.4); }
+  .actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 16px; }
+  label.check { display: flex; gap: 8px; align-items: center; margin-top: 10px; color: var(--muted); font-size: 14px; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div>
+      <h1>밑줄로그 문의 관리</h1>
+      <div class="sub" id="sub">불러오는 중…</div>
+    </div>
+    <div>
+      <button id="refresh">새로 고침</button>
+      <button id="classify" class="primary" disabled>새 문의 분류하기</button>
+    </div>
+  </header>
+
+  <div id="banner" class="banner" hidden></div>
+  <div class="badges" id="badges"></div>
+  <div class="tabs" id="tabs"></div>
+  <div id="list"></div>
+  <div class="empty" id="empty" hidden>표시할 문의가 없어요.</div>
+</main>
+
+<dialog id="confirm">
+  <h2 style="margin:0 0 8px;font-size:18px">분류할까요?</h2>
+  <p id="confirmText" style="margin:0"></p>
+  <label class="check"><input type="checkbox" id="retry"> 분류에 실패했던 문의도 다시 시도</label>
+  <div class="actions">
+    <button id="cancel">취소</button>
+    <button id="go" class="primary">분류하기</button>
+  </div>
+</dialog>
+
+<script>
+const TOKEN = "__ADMIN_TOKEN__";
+const GROUPS = [
+  { key: "new", label: "새 문의" },
+  { key: "urgent", label: "긴급 (심각도 4~5)", hot: true },
+  { key: "needs_info", label: "추가 정보 필요" },
+  { key: "failed", label: "분류 실패" },
+  { key: "done", label: "처리 대기·완료" },
+];
+let data = { counts: {}, items: [] };
+const KINDS = [   // section order: what needs action first
+  { key: "pending", label: "분류 대기", hint: "분류 전이거나 분류에 실패한 문의" },
+  { key: "bug", label: "버그 제보", hint: "앱이 잘못 동작한다는 제보" },
+  { key: "report", label: "신고", hint: "다른 사용자·글에 대한 신고" },
+  { key: "question", label: "문의", hint: "사용법·상태를 묻는 글" },
+  { key: "suggestion", label: "기능 제안", hint: "있었으면 하는 기능" },
+  { key: "other", label: "기타", hint: "위에 해당하지 않는 글" },
+];
+let filter = null;     // status badge filter, null = all
+let kind = null;       // type tab filter, null = all (shown as sections)
+let openId = null;
+const $ = (id) => document.getElementById(id);
+
+function el(tag, props = {}, ...kids) {
+  const node = document.createElement(tag);
+  for (const [k, v] of Object.entries(props)) {
+    if (k === "class") node.className = v; else node[k] = v;   // text goes through textContent only
+  }
+  for (const kid of kids) if (kid) node.append(kid);
+  return node;
+}
+
+function showBanner(text, isError) {
+  const b = $("banner");
+  b.textContent = text; b.hidden = !text;
+  b.className = "banner" + (isError ? " error" : "");
+}
+
+async function api(path, options = {}) {
+  const res = await fetch(path, { ...options, headers: { "Content-Type": "application/json", "X-Admin-Token": TOKEN } });
+  const body = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(body.detail || "요청에 실패했어요.");
+  return body;
+}
+
+async function load() {
+  try {
+    data = await api("/api/overview");
+    showBanner("");
+  } catch (e) {
+    showBanner(e.message, true);
+    return;
+  }
+  const n = data.counts;
+  $("sub").textContent = `전체 ${n.total}건 · ${data.model} · ${data.variant}`;
+  $("classify").disabled = n.new === 0 && n.failed === 0;
+  render();
+}
+
+function render() {
+  const badges = $("badges");
+  badges.replaceChildren(...GROUPS.map((g) => {
+    const count = data.counts[g.key] || 0;
+    const btn = el("button", { class: "badge" + (g.hot ? " hot" : "") + (count === 0 ? " zero" : "") }, el("b", { textContent: String(count) }), el("span", { textContent: g.label }));
+    btn.setAttribute("aria-pressed", String(filter === g.key));
+    btn.onclick = () => { filter = filter === g.key ? null : g.key; render(); };
+    return btn;
+  }));
+
+  const types = data.types || {};
+  const tabs = [{ key: null, label: "전체", total: data.counts.total, urgent: 0 }, ...KINDS.map((k) => ({ ...k, ...(types[k.key] || { total: 0, urgent: 0 }) }))];
+  $("tabs").replaceChildren(...tabs.map((k) => {
+    const btn = el("button", { class: "tab" }, k.label, el("small", { textContent: String(k.total) }), k.urgent ? el("span", { class: "hotdot", textContent: String(k.urgent), title: "긴급" }) : null);
+    btn.setAttribute("aria-pressed", String(kind === k.key));
+    btn.onclick = () => { kind = k.key; render(); };
+    return btn;
+  }));
+
+  const items = data.items.filter((i) => (!filter || i.group === filter) && (!kind || i.type === kind));
+  $("empty").hidden = items.length > 0;
+  const list = $("list");
+  list.replaceChildren();
+  for (const k of KINDS) {
+    if (kind && kind !== k.key) continue;
+    const mine = items.filter((i) => i.type === k.key);
+    if (!mine.length) continue;
+    const urgent = mine.filter((i) => i.group === "urgent").length;
+    const head = el("h2", {}, k.label, el("small", { textContent: `${mine.length}건` + (urgent ? ` · 긴급 ${urgent}` : "") + ` · ${k.hint}` }));
+    list.append(el("section", { class: "group kind-" + k.key }, head, el("ul", {}, ...mine.map(card))));
+  }
+}
+
+function sevPill(item) {
+  if (item.group === "new") return el("span", { class: "sev new", textContent: "새 글" });
+  if (item.group === "failed") return el("span", { class: "sev fail", textContent: "실패" });
+  if (item.severity == null) return el("span", { class: "sev", textContent: "-" });
+  return el("span", { class: "sev s" + item.severity, textContent: String(item.severity) });
+}
+
+function listSection(title, items, numbered) {
+  if (!items || !items.length) return null;
+  const list = el(numbered ? "ol" : "ul", { class: "plain" }, ...items.map((x) => el("li", { textContent: x })));
+  return el("div", {}, el("h3", { textContent: title }), list);
+}
+
+function issueSection(issue) {
+  if (!issue) return null;
+  const lines = [`${issue.id} ${issue.title}` + (issue.status ? ` [${issue.status}]` : "")];
+  if (issue.workaround) lines.push(`해결 방법: ${issue.workaround}`);
+  lines.push(issue.fixed_in ? `수정 버전: ${issue.fixed_in}` : "수정 버전: 없음(앱 규칙이거나 아직 정해지지 않음)");
+  return el("div", { class: "issue" }, el("h3", { textContent: "연결된 알려진 이슈" }), el("p", { textContent: lines.join("\n") }));
+}
+
+function card(item) {
+  const done = item.completeness != null ? `완성도 ${item.completeness}/2` : "";
+  const tags = [item.type_ko, item.area_ko, item.duplicate_of, done].filter(Boolean).join(" · ");
+  const head = el("button", { class: "row" }, sevPill(item), el("span", { class: "title", textContent: item.summary || item.body }), el("span", { class: "tags", textContent: tags }));
+  head.onclick = () => { openId = openId === item.id ? null : item.id; render(); };
+  const li = el("li", {}, head);
+  if (openId === item.id) {
+    const section = (title, text) => text ? el("div", {}, el("h3", { textContent: title }), el("p", { textContent: text })) : null;
+    const when = item.created_at ? new Date(item.created_at).toLocaleString("ko-KR") : "";
+    li.append(el("div", { class: "detail" },
+      section("원문", item.body),
+      section("요약", item.summary),
+      issueSection(item.issue),
+      listSection("부족한 정보", item.missing_info),
+      section("추출 정보", [item.device && `기기: ${item.device}`, item.app_version && `앱 버전: ${item.app_version}`,
+                         item.error_message && `오류 문구: ${item.error_message}`].filter(Boolean).join("\n")),
+      listSection("재현 순서", item.steps, true),
+      section("추천 답변", item.suggested_reply),
+      section("분류 오류", item.error),
+      section("보낸 환경", item.meta),
+      section("접수", `#${item.id} · ${when}` + (item.cost_usd != null ? ` · 분류 비용 $${item.cost_usd}` : ""))));
+  }
+  return li;
+}
+
+$("refresh").onclick = load;
+
+$("classify").onclick = async () => {
+  try {
+    const retry = $("retry").checked;
+    const est = await api("/api/estimate?retry_failed=" + retry);
+    renderConfirm(est);
+    $("confirm").showModal();
+  } catch (e) { showBanner(e.message, true); }
+};
+$("retry").onchange = async () => {
+  try { renderConfirm(await api("/api/estimate?retry_failed=" + $("retry").checked)); } catch (e) { showBanner(e.message, true); }
+};
+function renderConfirm(est) {
+  const cost = est.cost_usd == null ? "추정할 수 없음" : `약 $${est.cost_usd.toFixed(3)}`;
+  $("confirmText").textContent = `${est.count}건을 ${est.model}로 분류합니다. 예상 비용 ${cost}. (한 번에 최대 ${est.limit}건)`;
+  $("go").disabled = est.count === 0;
+}
+$("cancel").onclick = () => $("confirm").close();
+$("go").onclick = async () => {
+  $("go").disabled = true;
+  try {
+    const r = await api("/api/classify", { method: "POST", body: JSON.stringify({ confirm: true, retry_failed: $("retry").checked }) });
+    $("confirm").close();
+    showBanner(`${r.processed}건 처리: ${r.classified}건 분류, ${r.failed}건 실패 (비용 $${r.cost_usd})`, r.failed > 0);
+    await load();
+    if (r.failed > 0) showBanner(`${r.processed}건 처리: ${r.classified}건 분류, ${r.failed}건 실패 (비용 $${r.cost_usd})`, true);
+  } catch (e) { $("confirm").close(); showBanner(e.message, true); }
+};
+
+load();
+</script>
+</body>
+</html>

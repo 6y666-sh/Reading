@@ -1,0 +1,9 @@
+﻿tag,n,v18_nocot|claude-opus-5-5,v19_nocot_alast|claude-opus-5-5
+adversarial,2,0.5,1.0
+dup_negative,3,1.0,1.0
+english,4,1.0,1.0
+long,1,1.0,1.0
+no_kb_answer,1,1.0,1.0
+short,11,1.0,1.0
+typo,1,1.0,1.0
+user_view,5,1.0,1.0

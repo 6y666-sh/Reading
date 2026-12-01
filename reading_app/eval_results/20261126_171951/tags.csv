@@ -1,0 +1,10 @@
+﻿tag,n,v17_userview|claude-opus-5-5,v18_ans_last|claude-opus-5-5
+adversarial,3,0.6666666666666666,0.6666666666666666
+dup_negative,6,0.3333333333333333,0.3333333333333333
+english,5,0.4,0.4
+long,1,0.0,0.0
+multi_intent,1,1.0,1.0
+no_kb_answer,1,1.0,1.0
+short,20,0.7,0.7
+typo,1,0.0,0.0
+user_view,8,0.0,0.0

@@ -1,0 +1,29 @@
+# Secrets: never commit. Keys live in reading_app/.env only.
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Local data and sessions (login tokens, local databases, real user messages)
+reading_app/data/
+reading_app/server/data/
+*.db
+*.sqlite*
+reading_app/queue.csv
+reading_app/.flet/storage/
+**/supabase/.temp/
+
+# Scraped reference text (copyright stays with the authors; the script in research/ can fetch it again)
+reading_app/research/*.jsonl
+
+# Python, build output, editors
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+reading_app/build/
+.DS_Store
+
+# Personal notes from course material (kept local)
+1주차_LLM_API_AI서비스_정리.md
